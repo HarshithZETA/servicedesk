@@ -1,5 +1,6 @@
 package com.nexdesk.config;
 
+import com.nexdesk.domain.IncidentDefaults;
 import com.nexdesk.domain.entity.*;
 import com.nexdesk.domain.enums.*;
 import com.nexdesk.repository.*;
@@ -132,10 +133,7 @@ public class DataSeeder implements CommandLineRunner {
                 "Planned zero-downtime blue/green database upgrade for core enterprise services.",
                 TicketType.CHANGE_REQUEST, cloud, TicketPriority.HIGH, TicketStatus.OPEN,
                 emp1, emp1, now.minus(12, ChronoUnit.HOURS), null);
-        chg1.setImplementationPlan("1. Snapshot primary DB
-2. Sync logical replica on PG 16.4
-3. Cutover PgBouncer pool
-4. Verify health checks");
+        chg1.setImplementationPlan("1. Snapshot primary DB\n2. Sync logical replica on PG 16.4\n3. Cutover PgBouncer pool\n4. Verify health checks");
         chg1.setRiskAssessment("Medium risk: Brief 15-second connection pause during pool cutover. Rollback via standby promotion.");
         chg1.setScheduledStart(now.plus(48, ChronoUnit.HOURS));
         chg1.setScheduledEnd(now.plus(50, ChronoUnit.HOURS));
@@ -180,6 +178,30 @@ public class DataSeeder implements CommandLineRunner {
                 .firstResponseAt(assignee != null ? createdAt.plus(25, ChronoUnit.MINUTES) : null)
                 .createdAt(createdAt).resolvedAt(resolvedAt)
                 .build();
+        if (type == TicketType.INCIDENT) {
+            IncidentDefaults defaults = IncidentDefaults.forCategory(cat.getName());
+            t.setService(defaults.service());
+            t.setServiceOffering(defaults.serviceOffering());
+            t.setAssignmentGroup(defaults.assignmentGroup());
+            switch (priority) {
+                case CRITICAL -> {
+                    t.setImpact(TicketImpact.HIGH);
+                    t.setUrgency(TicketUrgency.HIGH);
+                }
+                case HIGH -> {
+                    t.setImpact(TicketImpact.HIGH);
+                    t.setUrgency(TicketUrgency.MEDIUM);
+                }
+                case LOW -> {
+                    t.setImpact(TicketImpact.LOW);
+                    t.setUrgency(TicketUrgency.LOW);
+                }
+                case MEDIUM -> {
+                    t.setImpact(TicketImpact.MEDIUM);
+                    t.setUrgency(TicketUrgency.MEDIUM);
+                }
+            }
+        }
         slaService.applySlaPolicy(t, createdAt);
         return ticketRepository.save(t);
     }

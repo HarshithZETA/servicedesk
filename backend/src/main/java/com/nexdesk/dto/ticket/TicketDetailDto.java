@@ -5,6 +5,9 @@ import com.nexdesk.domain.enums.ApprovalStatus;
 import com.nexdesk.domain.enums.TicketPriority;
 import com.nexdesk.domain.enums.TicketStatus;
 import com.nexdesk.domain.enums.TicketType;
+import com.nexdesk.domain.enums.TicketContactType;
+import com.nexdesk.domain.enums.TicketImpact;
+import com.nexdesk.domain.enums.TicketUrgency;
 import com.nexdesk.dto.category.CategoryDto;
 import com.nexdesk.dto.sla.SlaPolicyDto;
 import com.nexdesk.dto.user.UserSummaryDto;
@@ -21,6 +24,13 @@ public record TicketDetailDto(
         TicketType ticketType,
         CategoryDto category,
         TicketPriority priority,
+        TicketContactType contactType,
+        TicketImpact impact,
+        TicketUrgency urgency,
+        String subcategory,
+        String service,
+        String serviceOffering,
+        String assignmentGroup,
         TicketStatus status,
         Set<TicketStatus> allowedTransitions,
         UserSummaryDto createdBy,
@@ -59,7 +69,9 @@ public record TicketDetailDto(
                                      List<TicketSummaryDto> linkedIncidents) {
         return new TicketDetailDto(
                 t.getId(), t.getTicketNumber(), t.getTitle(), t.getDescription(),
-                t.getTicketType(), CategoryDto.from(t.getCategory()), t.getPriority(), t.getStatus(),
+                t.getTicketType(), CategoryDto.from(t.getCategory()), t.getPriority(),
+                t.getContactType(), t.getImpact(), t.getUrgency(), t.getSubcategory(),
+                t.getService(), t.getServiceOffering(), t.getAssignmentGroup(), t.getStatus(),
                 allowedTransitions,
                 UserSummaryDto.from(t.getCreatedBy()), UserSummaryDto.from(t.getAssignedTo()),
                 t.getSlaPolicy() != null ? SlaPolicyDto.from(t.getSlaPolicy()) : null,

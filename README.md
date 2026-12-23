@@ -13,6 +13,7 @@
   - **Service Request (`SRQ`)**: Service Catalog launch, approval gate, fulfillment, closure.
   - **Problem (`PRB`)**: Link multiple incidents (`problem_incident_links`), document Root Cause Analysis (RCA), workarounds, and permanent solutions.
   - **Change Request (`CHG`)**: Implementation plan, risk assessment, CAB/Admin approval workflow (`change_approvals`), scheduling, and outcome recording.
+- **Incident Record Workspace:** ServiceNow-inspired incident form with caller, contact type, category, service, assignment group, impact, urgency, and priority. Impact and urgency determine priority and SLA; notes, customer-visible comments, related records, and resolution details are managed in tabs.
 - **Deterministic Lifecycle State Machine:** `NEW → OPEN → IN_PROGRESS → ON_HOLD → RESOLVED → CLOSED` (plus `REOPENED` for eligible resolved tickets). Invalid transitions return `400 Bad Request`.
 - **Internal Notes Isolation:** Internal staff notes (`is_internal = true`) are filtered at the repository/service level and never returned to `USER` accounts.
 - **Configurable SLA Engine:** Priority-based response/resolution deadlines, automated breach detection scheduler (`@Scheduled`), and real-time SLA compliance reporting.

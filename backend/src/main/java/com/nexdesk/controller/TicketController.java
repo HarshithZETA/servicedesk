@@ -119,7 +119,7 @@ public class TicketController {
         TicketService.AttachmentDownload dl = ticketService.downloadAttachment(id, attachmentId);
         return ResponseEntity.ok()
                 .contentType(MediaType.parseMediaType(dl.contentType()))
-                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename="" + dl.filename() + """)
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"" + dl.filename() + "\"")
                 .body(dl.resource());
     }
 

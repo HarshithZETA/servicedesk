@@ -4,6 +4,9 @@ import com.nexdesk.domain.enums.ApprovalStatus;
 import com.nexdesk.domain.enums.TicketPriority;
 import com.nexdesk.domain.enums.TicketStatus;
 import com.nexdesk.domain.enums.TicketType;
+import com.nexdesk.domain.enums.TicketContactType;
+import com.nexdesk.domain.enums.TicketImpact;
+import com.nexdesk.domain.enums.TicketUrgency;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -37,6 +40,33 @@ public class Ticket {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private TicketPriority priority;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "contact_type", nullable = false, length = 20)
+    @Builder.Default
+    private TicketContactType contactType = TicketContactType.SELF_SERVICE;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default
+    private TicketImpact impact = TicketImpact.MEDIUM;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default
+    private TicketUrgency urgency = TicketUrgency.MEDIUM;
+
+    @Column(length = 100)
+    private String subcategory;
+
+    @Column(length = 120)
+    private String service;
+
+    @Column(name = "service_offering", length = 120)
+    private String serviceOffering;
+
+    @Column(name = "assignment_group", length = 120)
+    private String assignmentGroup;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 30)

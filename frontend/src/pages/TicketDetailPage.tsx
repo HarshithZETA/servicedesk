@@ -22,6 +22,7 @@ import { useToast } from '../context/ToastContext';
 import { ApprovalBadge, PriorityBadge, StatusBadge, TypeBadge } from '../components/Badges';
 import { ErrorState, LoadingState, formatDateTime } from '../components/States';
 import type { TicketDetail, TicketStatus, UserSummary } from '../types';
+import { IncidentRecordView } from './IncidentRecordView';
 
 export const TicketDetailPage: React.FC = () => {
   const { id } = useParams();
@@ -168,6 +169,18 @@ export const TicketDetailPage: React.FC = () => {
   const publicComments = ticket.comments.filter((c) => !c.internal);
   const internalNotes = ticket.comments.filter((c) => c.internal);
   const activeComments = commentTab === 'internal' ? internalNotes : publicComments;
+
+  if (ticket.ticketType === 'INCIDENT') {
+    return (
+      <IncidentRecordView
+        ticket={ticket}
+        employees={employees}
+        isStaff={isStaff}
+        onTicketChange={setTicket}
+        onReload={load}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">

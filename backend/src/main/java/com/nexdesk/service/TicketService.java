@@ -2,6 +2,7 @@ package com.nexdesk.service;
 
 import com.nexdesk.common.exception.BusinessRuleException;
 import com.nexdesk.common.exception.ResourceNotFoundException;
+import com.nexdesk.domain.IncidentDefaults;
 import com.nexdesk.domain.entity.*;
 import com.nexdesk.domain.enums.*;
 import com.nexdesk.dto.ticket.*;
@@ -124,6 +125,16 @@ public class TicketService {
         String ticketNumber = generateTicketNumber(req.ticketType());
         ApprovalStatus initialApproval = (req.ticketType() == TicketType.CHANGE_REQUEST
                 || req.ticketType() == TicketType.SERVICE_REQUEST) ? ApprovalStatus.PENDING : null;
+        boolean severityProvided = req.impact() != null || req.urgency() != null;
+        TicketImpact impact = req.impact() != null ? req.impact()
+                : severityProvided ? TicketImpact.MEDIUM : impactForPriority(req.priority());
+        TicketUrgency urgency = req.urgency() != null ? req.urgency()
+                : severityProvided ? TicketUrgency.MEDIUM : urgencyForPriority(req.priority());
+        IncidentDefaults defaults = IncidentDefaults.forCategory(category.getName());
+        TicketPriority priority = req.ticketType() == TicketType.INCIDENT
+                && severityProvided
+                ? calculatePriority(impact, urgency)
+                : req.priority();
 
         Ticket ticket = Ticket.builder()
                 .ticketNumber(ticketNumber)
@@ -131,7 +142,17 @@ public class TicketService {
                 .description(req.description().trim())
                 .ticketType(req.ticketType())
                 .category(category)
-                .priority(req.priority())
+                .priority(priority)
+                .contactType(req.contactType() != null ? req.contactType() : TicketContactType.SELF_SERVICE)
+                .impact(impact)
+                .urgency(urgency)
+                .subcategory(req.subcategory())
+                .service(req.service() != null ? req.service()
+                        : req.ticketType() == TicketType.INCIDENT ? defaults.service() : null)
+                .serviceOffering(req.serviceOffering() != null ? req.serviceOffering()
+                        : req.ticketType() == TicketType.INCIDENT ? defaults.serviceOffering() : null)
+                .assignmentGroup(req.assignmentGroup() != null ? req.assignmentGroup()
+                        : req.ticketType() == TicketType.INCIDENT ? defaults.assignmentGroup() : null)
                 .status(assignee != null ? TicketStatus.OPEN : TicketStatus.NEW)
                 .createdBy(creator)
                 .assignedTo(assignee)
@@ -192,13 +213,35 @@ public class TicketService {
             logActivity(ticket, actor, "FIELD_UPDATED", "category", ticket.getCategory().getName(), cat.getName(), "Changed category");
             ticket.setCategory(cat);
         }
-        if (req.priority() != null && req.priority() != ticket.getPriority()) {
+        boolean incidentSeverityChanged = false;
+        if (ticket.getTicketType() == TicketType.INCIDENT) {
+            if (req.contactType() != null) ticket.setContactType(req.contactType());
+            if (req.subcategory() != null) ticket.setSubcategory(req.subcategory());
+            if (req.service() != null) ticket.setService(req.service());
+            if (req.serviceOffering() != null) ticket.setServiceOffering(req.serviceOffering());
+        }
+        if (!principal.hasRole(RoleName.USER) && ticket.getTicketType() == TicketType.INCIDENT) {
+            if (req.impact() != null && req.impact() != ticket.getImpact()) {
+                ticket.setImpact(req.impact());
+                incidentSeverityChanged = true;
+            }
+            if (req.urgency() != null && req.urgency() != ticket.getUrgency()) {
+                ticket.setUrgency(req.urgency());
+                incidentSeverityChanged = true;
+            }
+            if (req.assignmentGroup() != null) ticket.setAssignmentGroup(req.assignmentGroup());
+        }
+
+        TicketPriority requestedPriority = incidentSeverityChanged
+                ? calculatePriority(ticket.getImpact(), ticket.getUrgency())
+                : req.priority();
+        if (requestedPriority != null && requestedPriority != ticket.getPriority()) {
             if (principal.hasRole(RoleName.USER)) {
                 throw new AccessDeniedException("Only IT staff or administrators can change priority after creation");
             }
-            logActivity(ticket, actor, "PRIORITY_CHANGED", "priority", ticket.getPriority().name(), req.priority().name(),
-                    "Recalculated SLA policy for priority " + req.priority());
-            ticket.setPriority(req.priority());
+            logActivity(ticket, actor, "PRIORITY_CHANGED", "priority", ticket.getPriority().name(), requestedPriority.name(),
+                    "Recalculated SLA policy for priority " + requestedPriority);
+            ticket.setPriority(requestedPriority);
             slaService.applySlaPolicy(ticket, ticket.getCreatedAt());
         }
 
@@ -216,6 +259,38 @@ public class TicketService {
         Ticket saved = ticketRepository.save(ticket);
         auditService.record(actor, "TICKET_UPDATED", "TICKET", saved.getTicketNumber(), "Updated ticket details", ip);
         return buildDetailDto(saved, principal);
+    }
+
+    static TicketPriority calculatePriority(TicketImpact impact, TicketUrgency urgency) {
+        return switch (impact) {
+            case HIGH -> switch (urgency) {
+                case HIGH -> TicketPriority.CRITICAL;
+                case MEDIUM -> TicketPriority.HIGH;
+                case LOW -> TicketPriority.MEDIUM;
+            };
+            case MEDIUM -> switch (urgency) {
+                case HIGH -> TicketPriority.HIGH;
+                case MEDIUM -> TicketPriority.MEDIUM;
+                case LOW -> TicketPriority.LOW;
+            };
+            case LOW -> urgency == TicketUrgency.HIGH ? TicketPriority.MEDIUM : TicketPriority.LOW;
+        };
+    }
+
+    private static TicketImpact impactForPriority(TicketPriority priority) {
+        return switch (priority) {
+            case CRITICAL, HIGH -> TicketImpact.HIGH;
+            case MEDIUM -> TicketImpact.MEDIUM;
+            case LOW -> TicketImpact.LOW;
+        };
+    }
+
+    private static TicketUrgency urgencyForPriority(TicketPriority priority) {
+        return switch (priority) {
+            case CRITICAL -> TicketUrgency.HIGH;
+            case HIGH, MEDIUM -> TicketUrgency.MEDIUM;
+            case LOW -> TicketUrgency.LOW;
+        };
     }
 
     @Transactional

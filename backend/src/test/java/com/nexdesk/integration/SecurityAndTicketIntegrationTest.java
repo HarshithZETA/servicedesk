@@ -65,7 +65,7 @@ class SecurityAndTicketIntegrationTest {
     private String loginAndGetToken(String email) throws Exception {
         MvcResult res = mockMvc.perform(post("/api/auth/login")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{"email":"" + email + "","password":"Password@123"}"))
+                                .content("{\"email\":\"" + email + "\",\"password\":\"Password@123\"}"))
                 .andExpect(status().isOk())
                 .andReturn();
         JsonNode node = objectMapper.readTree(res.getResponse().getContentAsString());
@@ -93,9 +93,12 @@ class SecurityAndTicketIntegrationTest {
         MvcResult created = mockMvc.perform(post("/api/tickets")
                         .header("Authorization", "Bearer " + user1Token)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{"title":"VPN Down","description":"Cannot connect to corporate VPN from remote office","ticketType":"INCIDENT","categoryId":" + category.getId() + ","priority":"HIGH"}"))
+                        .content("{\"title\":\"VPN Down\",\"description\":\"Cannot connect to corporate VPN from remote office\",\"ticketType\":\"INCIDENT\",\"categoryId\":" + category.getId() + ",\"priority\":\"HIGH\",\"impact\":\"HIGH\",\"urgency\":\"HIGH\"}"))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.ticketNumber").value("INC10001"))
+                .andExpect(jsonPath("$.priority").value("CRITICAL"))
+                .andExpect(jsonPath("$.service").value("Network Services"))
+                .andExpect(jsonPath("$.assignmentGroup").value("Network Operations"))
                 .andReturn();
         long ticketId = objectMapper.readTree(created.getResponse().getContentAsString()).get("id").asLong();
 
@@ -108,7 +111,7 @@ class SecurityAndTicketIntegrationTest {
         mockMvc.perform(post("/api/tickets/" + ticketId + "/comments")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{"body":"Secret internal triage note","internal":true}"))
+                        .content("{\"body\":\"Secret internal triage note\",\"internal\":true}"))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(get("/api/tickets/" + ticketId)
@@ -125,7 +128,7 @@ class SecurityAndTicketIntegrationTest {
         mockMvc.perform(patch("/api/tickets/" + ticketId + "/status")
                         .header("Authorization", "Bearer " + adminToken)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{"status":"CLOSED"}"))
+                        .content("{\"status\":\"CLOSED\"}"))
                 .andExpect(status().isBadRequest());
 
         // 7. Logout revokes JWT immediately

@@ -18,8 +18,8 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({ title, subtitle, defau
   const [searchParams] = useSearchParams();
   const [scope, setScope] = useState<string>(searchParams.get('scope') || defaultScope);
   const [search, setSearch] = useState<string>(searchParams.get('search') || '');
-  const [type, setType] = useState<TicketType | ''>(lockedType || '');
-  const [status, setStatus] = useState<TicketStatus | ''>('');
+  const [type, setType] = useState<TicketType | ''>(lockedType || (searchParams.get('type') as TicketType | '') || '');
+  const [status, setStatus] = useState<TicketStatus | ''>((searchParams.get('status') as TicketStatus | '') || '');
   const [priority, setPriority] = useState<TicketPriority | ''>('');
   const [categoryId, setCategoryId] = useState<number | ''>('');
   const [page, setPage] = useState(0);
@@ -32,6 +32,8 @@ export const TicketsPage: React.FC<TicketsPageProps> = ({ title, subtitle, defau
   useEffect(() => {
     setScope(searchParams.get('scope') || defaultScope);
     if (lockedType) setType(lockedType);
+    else setType((searchParams.get('type') as TicketType | '') || '');
+    setStatus((searchParams.get('status') as TicketStatus | '') || '');
   }, [defaultScope, lockedType, searchParams]);
 
   useEffect(() => {

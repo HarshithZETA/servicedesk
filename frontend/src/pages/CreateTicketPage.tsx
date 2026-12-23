@@ -5,7 +5,21 @@ import { categoryApi, ticketApi, userApi } from '../api/services';
 import { getApiErrorMessage } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-import type { Category, TicketPriority, TicketType, UserSummary } from '../types';
+import type { Category, TicketContactType, TicketImpact, TicketPriority, TicketType, TicketUrgency, UserSummary } from '../types';
+
+const incidentPriority = (impact: TicketImpact, urgency: TicketUrgency): TicketPriority => {
+  if (impact === 'HIGH') {
+    if (urgency === 'HIGH') return 'CRITICAL';
+    if (urgency === 'MEDIUM') return 'HIGH';
+    return 'MEDIUM';
+  }
+  if (impact === 'MEDIUM') {
+    if (urgency === 'HIGH') return 'HIGH';
+    if (urgency === 'MEDIUM') return 'MEDIUM';
+    return 'LOW';
+  }
+  return urgency === 'HIGH' ? 'MEDIUM' : 'LOW';
+};
 
 export const CreateTicketPage: React.FC = () => {
   const { user } = useAuth();
@@ -22,6 +36,9 @@ export const CreateTicketPage: React.FC = () => {
   const [description, setDescription] = useState('');
   const [categoryId, setCategoryId] = useState<number | ''>('');
   const [priority, setPriority] = useState<TicketPriority>('MEDIUM');
+  const [contactType, setContactType] = useState<TicketContactType>('SELF_SERVICE');
+  const [impact, setImpact] = useState<TicketImpact>('MEDIUM');
+  const [urgency, setUrgency] = useState<TicketUrgency>('MEDIUM');
   const [assignedToId, setAssignedToId] = useState<number | ''>('');
   const [catalogItem, setCatalogItem] = useState(initialCatalog);
   const [implementationPlan, setImplementationPlan] = useState('');
@@ -53,7 +70,10 @@ export const CreateTicketPage: React.FC = () => {
         description,
         ticketType,
         categoryId: Number(categoryId),
-        priority,
+        priority: ticketType === 'INCIDENT' ? incidentPriority(impact, urgency) : priority,
+        contactType,
+        impact,
+        urgency,
         assignedToId: assignedToId ? Number(assignedToId) : null,
         catalogItem: catalogItem || null,
         implementationPlan: implementationPlan || null,
@@ -112,19 +132,53 @@ export const CreateTicketPage: React.FC = () => {
               </select>
             </div>
 
-            <div>
-              <label className="label-text">Priority</label>
-              <select
-                value={priority}
-                onChange={(e) => setPriority(e.target.value as TicketPriority)}
-                className="input-field"
-              >
-                <option value="LOW">Low (72h SLA)</option>
-                <option value="MEDIUM">Medium (24h SLA)</option>
-                <option value="HIGH">High (8h SLA)</option>
-                <option value="CRITICAL">Critical (4h SLA)</option>
-              </select>
-            </div>
+            {ticketType === 'INCIDENT' ? (
+              <>
+                <div>
+                  <label className="label-text">Contact Type</label>
+                  <select value={contactType} onChange={(e) => setContactType(e.target.value as TicketContactType)} className="input-field">
+                    <option value="PHONE">Phone</option>
+                    <option value="EMAIL">Email</option>
+                    <option value="CHAT">Chat</option>
+                    <option value="SELF_SERVICE">Self-service</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="label-text">Impact</label>
+                  <select value={impact} onChange={(e) => setImpact(e.target.value as TicketImpact)} className="input-field">
+                    <option value="HIGH">High</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="LOW">Low</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="label-text">Urgency</label>
+                  <select value={urgency} onChange={(e) => setUrgency(e.target.value as TicketUrgency)} className="input-field">
+                    <option value="HIGH">High</option>
+                    <option value="MEDIUM">Medium</option>
+                    <option value="LOW">Low</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="label-text">Priority</label>
+                  <input value={incidentPriority(impact, urgency)} readOnly className="input-field bg-slate-100" />
+                </div>
+              </>
+            ) : (
+              <div>
+                <label className="label-text">Priority</label>
+                <select
+                  value={priority}
+                  onChange={(e) => setPriority(e.target.value as TicketPriority)}
+                  className="input-field"
+                >
+                  <option value="LOW">Low (72h SLA)</option>
+                  <option value="MEDIUM">Medium (24h SLA)</option>
+                  <option value="HIGH">High (8h SLA)</option>
+                  <option value="CRITICAL">Critical (4h SLA)</option>
+                </select>
+              </div>
+            )}
           </div>
 
           <div>

@@ -2,6 +2,9 @@ export type RoleName = 'ADMIN' | 'EMPLOYEE' | 'USER';
 export type TicketType = 'INCIDENT' | 'SERVICE_REQUEST' | 'PROBLEM' | 'CHANGE_REQUEST';
 export type TicketPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 export type TicketStatus = 'NEW' | 'OPEN' | 'IN_PROGRESS' | 'ON_HOLD' | 'RESOLVED' | 'CLOSED' | 'REOPENED';
+export type TicketContactType = 'PHONE' | 'EMAIL' | 'CHAT' | 'SELF_SERVICE';
+export type TicketImpact = 'HIGH' | 'MEDIUM' | 'LOW';
+export type TicketUrgency = 'HIGH' | 'MEDIUM' | 'LOW';
 export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 export interface UserSummary {
@@ -95,6 +98,13 @@ export interface ChangeApproval {
 
 export interface TicketDetail extends TicketSummary {
   description: string;
+  contactType: TicketContactType;
+  impact: TicketImpact;
+  urgency: TicketUrgency;
+  subcategory?: string | null;
+  service?: string | null;
+  serviceOffering?: string | null;
+  assignmentGroup?: string | null;
   allowedTransitions: TicketStatus[];
   slaPolicy?: SlaPolicy | null;
   firstResponseAt?: string | null;

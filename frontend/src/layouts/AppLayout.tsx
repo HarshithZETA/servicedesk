@@ -36,6 +36,7 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
   { to: '/my-tickets', label: 'My Tickets', icon: Ticket, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
+  { to: '/all-tickets?type=INCIDENT', label: 'Incidents', icon: AlertOctagon, roles: ['ADMIN', 'EMPLOYEE'] },
   { to: '/all-tickets', label: 'All Tickets', icon: Layers, roles: ['ADMIN', 'EMPLOYEE'] },
   { to: '/tickets/new', label: 'Create Ticket', icon: PlusCircle, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
   { to: '/service-catalog', label: 'Service Catalog', icon: ShoppingBag, roles: ['ADMIN', 'EMPLOYEE', 'USER'] },
@@ -103,13 +104,13 @@ export const AppLayout: React.FC = () => {
     <div className="min-h-screen flex bg-slate-50">
       {/* Desktop Sidebar */}
       <aside
-        className={`hidden lg:flex flex-col bg-navy-900 text-slate-300 border-r border-navy-800 transition-all duration-200 shrink-0 ${
+        className={`hidden lg:flex flex-col bg-[#102d2f] text-slate-300 border-r border-[#244344] transition-all duration-200 shrink-0 ${
           collapsed ? 'w-20' : 'w-64'
         }`}
       >
-        <div className="h-16 px-4 flex items-center justify-between border-b border-navy-800">
+        <div className="h-16 px-4 flex items-center justify-between border-b border-[#244344]">
           <Link to="/dashboard" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="w-8 h-8 rounded-lg bg-brand-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">
+            <div className="w-8 h-8 rounded-lg bg-teal-700 text-white font-bold flex items-center justify-center shrink-0 text-sm">
               ND
             </div>
             {!collapsed && (
@@ -121,7 +122,7 @@ export const AppLayout: React.FC = () => {
           </Link>
           <button
             onClick={() => setCollapsed((c) => !c)}
-            className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-navy-800"
+            className="p-1.5 rounded-md text-slate-400 hover:text-white hover:bg-[#244344]"
             title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
             {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
@@ -138,8 +139,8 @@ export const AppLayout: React.FC = () => {
                 className={({ isActive }) =>
                   `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
                     isActive
-                      ? 'bg-brand-600 text-white shadow-sm'
-                      : 'text-slate-300 hover:bg-navy-800 hover:text-white'
+                      ? 'bg-teal-700 text-white shadow-sm'
+                      : 'text-slate-300 hover:bg-[#244344] hover:text-white'
                   }`
                 }
                 title={collapsed ? item.label : undefined}
@@ -153,7 +154,7 @@ export const AppLayout: React.FC = () => {
 
         <div className="p-3 border-t border-navy-800">
           <div className={`flex items-center gap-2.5 ${collapsed ? 'justify-center' : ''}`}>
-            <div className="w-8 h-8 rounded-full bg-navy-700 text-white text-xs font-semibold flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-full bg-[#285052] text-white text-xs font-semibold flex items-center justify-center shrink-0">
               {user?.fullName.slice(0, 2).toUpperCase()}
             </div>
             {!collapsed && (
@@ -170,8 +171,8 @@ export const AppLayout: React.FC = () => {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div className="fixed inset-0 bg-slate-900/60" onClick={() => setMobileOpen(false)} />
-          <div className="relative w-64 max-w-[80vw] bg-navy-900 text-slate-300 flex flex-col z-10">
-            <div className="h-16 px-4 flex items-center justify-between border-b border-navy-800">
+          <div className="relative w-64 max-w-[80vw] bg-[#102d2f] text-slate-300 flex flex-col z-10">
+            <div className="h-16 px-4 flex items-center justify-between border-b border-[#244344]">
               <span className="text-white font-bold">NexDesk ITSM</span>
               <button onClick={() => setMobileOpen(false)} className="text-slate-400 hover:text-white">
                 <X className="w-5 h-5" />
@@ -187,7 +188,7 @@ export const AppLayout: React.FC = () => {
                     onClick={() => setMobileOpen(false)}
                     className={({ isActive }) =>
                       `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium ${
-                        isActive ? 'bg-brand-600 text-white' : 'text-slate-300 hover:bg-navy-800'
+                        isActive ? 'bg-teal-700 text-white' : 'text-slate-300 hover:bg-[#244344]'
                       }`
                     }
                   >
@@ -203,11 +204,11 @@ export const AppLayout: React.FC = () => {
 
       {/* Main Content Column */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="h-16 bg-white border-b border-slate-200 px-4 lg:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
+        <header className="h-16 bg-[#0d292a] text-white border-b border-[#244344] px-4 lg:px-6 flex items-center justify-between gap-4 sticky top-0 z-30">
           <div className="flex items-center gap-3 flex-1 max-w-lg">
             <button
               onClick={() => setMobileOpen(true)}
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+              className="lg:hidden p-2 rounded-lg text-slate-200 hover:bg-[#244344]"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -218,13 +219,13 @@ export const AppLayout: React.FC = () => {
                 value={quickSearch}
                 onChange={(e) => setQuickSearch(e.target.value)}
                 placeholder="Search tickets by number (INC10001) or keyword..."
-                className="w-full pl-9 pr-3 py-1.5 text-sm rounded-lg border border-slate-200 bg-slate-50 focus:bg-white focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+                className="w-full pl-9 pr-3 py-1.5 text-sm rounded border border-[#426061] bg-[#173738] text-white placeholder:text-slate-300 focus:bg-[#214546] focus:border-teal-400 focus:outline-none focus:ring-2 focus:ring-teal-400/20"
               />
             </form>
           </div>
 
           <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-md text-xs font-semibold bg-brand-50 text-brand-700 border border-brand-100">
+            <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded text-xs font-semibold bg-[#214546] text-teal-100 border border-[#426061]">
               {user?.role}
             </span>
 
@@ -232,7 +233,7 @@ export const AppLayout: React.FC = () => {
             <div className="relative">
               <button
                 onClick={() => setNotifOpen((o) => !o)}
-                className="relative p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+                className="relative p-2 rounded text-slate-200 hover:bg-[#244344]"
                 aria-label="Notifications"
               >
                 <Bell className="w-5 h-5" />
@@ -272,7 +273,7 @@ export const AppLayout: React.FC = () => {
 
             <button
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-rose-700 hover:bg-rose-50 transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded text-xs font-medium text-slate-200 hover:text-white hover:bg-[#244344] transition-colors"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline">Sign Out</span>

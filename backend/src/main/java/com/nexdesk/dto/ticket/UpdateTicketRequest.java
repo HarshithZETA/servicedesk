@@ -1,6 +1,9 @@
 package com.nexdesk.dto.ticket;
 
 import com.nexdesk.domain.enums.TicketPriority;
+import com.nexdesk.domain.enums.TicketContactType;
+import com.nexdesk.domain.enums.TicketImpact;
+import com.nexdesk.domain.enums.TicketUrgency;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
@@ -17,5 +20,12 @@ public record UpdateTicketRequest(
         String riskAssessment,
         Instant scheduledStart,
         Instant scheduledEnd,
-        String implementationOutcome
+        String implementationOutcome,
+        TicketContactType contactType,
+        TicketImpact impact,
+        TicketUrgency urgency,
+        String subcategory,
+        String service,
+        String serviceOffering,
+        String assignmentGroup
 ) {}

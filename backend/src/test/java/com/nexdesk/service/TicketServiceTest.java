@@ -21,6 +21,7 @@ import org.springframework.security.access.AccessDeniedException;
 import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -73,5 +74,15 @@ class TicketServiceTest {
                 5L, new UpdateStatusRequest(TicketStatus.IN_PROGRESS, "Starting"), new UserPrincipal(emp), "127.0.0.1"))
                 .isInstanceOf(BusinessRuleException.class)
                 .hasMessageContaining("APPROVED");
+    }
+
+    @Test
+    void derivesIncidentPriorityFromImpactAndUrgency() {
+        assertThat(TicketService.calculatePriority(TicketImpact.HIGH, TicketUrgency.HIGH))
+                .isEqualTo(TicketPriority.CRITICAL);
+        assertThat(TicketService.calculatePriority(TicketImpact.HIGH, TicketUrgency.LOW))
+                .isEqualTo(TicketPriority.MEDIUM);
+        assertThat(TicketService.calculatePriority(TicketImpact.LOW, TicketUrgency.MEDIUM))
+                .isEqualTo(TicketPriority.LOW);
     }
 }
