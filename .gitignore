@@ -18,3 +18,4 @@ uploads/
 .vscode/
 *.iml
 .DS_Store
+.env 
