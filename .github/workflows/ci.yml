@@ -1,0 +1,61 @@
+name: NexDesk CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  backend-ci:
+    name: Backend Build & Test (Java 21)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./backend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+      - name: Run Unit & Integration Tests
+        run: mvn -B test
+      - name: Package Application
+        run: mvn -B package -DskipTests
+
+  frontend-ci:
+    name: Frontend Typecheck, Test & Build (Node 20)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ./frontend
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: frontend/package.json
+      - name: Install Dependencies
+        run: npm ci || npm install
+      - name: TypeScript Typecheck
+        run: npm run typecheck
+      - name: Run Vitest Suite
+        run: npm test -- --run
+      - name: Production Build
+        run: npm run build
+
+  docker-verify:
+    name: Verify Docker Images
+    runs-on: ubuntu-latest
+    needs: [backend-ci, frontend-ci]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build Backend Docker Image
+        run: docker build -t nexdesk-backend:ci ./backend
+      - name: Build Frontend Docker Image
+        run: docker build -t nexdesk-frontend:ci ./frontend

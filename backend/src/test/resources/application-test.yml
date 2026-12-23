@@ -1,0 +1,24 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:nexdesk_test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: false
+
+app:
+  jwt:
+    secret: VGVzdE5leERlc2tKV1RTZWNyZXRLZXlGb3JVbml0QW5kSW50ZWdyYXRpb25UZXN0czEyMzQ1Njc4OTA=
+    expiration-ms: 3600000
+  cors:
+    allowed-origins: http://localhost:5173
+  upload:
+    dir: ./target/test-uploads
+    max-size-bytes: 5242880

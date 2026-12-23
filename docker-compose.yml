@@ -1,0 +1,84 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nexdesk-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-nexdesk}
+      POSTGRES_USER: ${POSTGRES_USER:-nexdesk_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nexdesk_secret_change_me}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - nexdesk_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nexdesk_user} -d ${POSTGRES_DB:-nexdesk}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: nexdesk-redis
+    restart: unless-stopped
+    command: ["redis-server", "--requirepass", "${REDIS_PASSWORD:-redis_secret_change_me}"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - nexdesk_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-redis_secret_change_me}", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: nexdesk-backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-nexdesk}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:-nexdesk_user}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-nexdesk_secret_change_me}
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_PASSWORD: ${REDIS_PASSWORD:-redis_secret_change_me}
+      JWT_SECRET: ${JWT_SECRET:-TmV4RGVza0VudGVycHJpc2VJVFNNSldUU2VjcmV0S2V5MjAyNlByb2R1Y3Rpb25TdHJvbmdLZXk=}
+      JWT_EXPIRATION_MS: ${JWT_EXPIRATION_MS:-28800000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+      APP_UPLOAD_DIR: /app/uploads
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+    volumes:
+      - nexdesk_uploads:/app/uploads
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: /api
+    container_name: nexdesk-frontend
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
+
+volumes:
+  nexdesk_pgdata:
+  nexdesk_redisdata:
+  nexdesk_uploads:
